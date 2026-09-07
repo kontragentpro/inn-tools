@@ -1,6 +1,7 @@
 import pytest
 
 from inn_tools import (
+    is_placeholder,
     validate,
     validate_inn,
     validate_inn_fl,
@@ -86,3 +87,27 @@ def test_dispatch_explicit_kind():
     assert validate("770701001", kind="kpp")
     with pytest.raises(ValueError):
         validate("770701001", kind="bogus")
+
+
+# Заглушки из одинаковых цифр: контрольная сумма у них сходится, поэтому
+# без отдельной проверки они проходили как валидные. Так в ЕФРСБ записаны
+# крымские предприятия 2014 года — ИНН 0000000000, ОГРН 0000000000102.
+
+@pytest.mark.parametrize("value", ["0000000000", "000000000000"])
+def test_placeholder_inn_rejected(value):
+    assert is_placeholder(value)
+    assert not validate_inn(value)
+
+
+def test_placeholder_other_identifiers_rejected():
+    assert not validate_ogrn("0000000000000")
+    assert not validate_ogrnip("000000000000000")
+    assert not validate_snils("00000000000")
+    assert not validate_kpp("000000000")
+
+
+def test_placeholder_does_not_reject_real_identifiers():
+    assert validate_inn("7707083893")
+    assert validate_ogrn("1027700132195")
+    assert validate_kpp("770701001")
+    assert not is_placeholder("7707083893")

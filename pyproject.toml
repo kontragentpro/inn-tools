@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "inn-tools"
-version = "0.1.0"
+version = "0.1.1"
 description = "Validation and region lookup for Russian business IDs: ИНН, ОГРН, ОГРНИП, КПП, СНИЛС"
 readme = "README.md"
 requires-python = ">=3.9"

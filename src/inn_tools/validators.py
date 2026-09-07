@@ -51,10 +51,25 @@ def _control(digits: str, weights: tuple[int, ...]) -> int:
     return total % 11 % 10
 
 
+def is_placeholder(value: str | int) -> bool:
+    """Return ``True`` for filler identifiers made of one repeated digit.
+
+    Checksums do not catch these. ``0000000000`` satisfies the INN control
+    digit — the weighted sum is zero, so the expected digit is zero too — and
+    the same holds for an all-zero OGRN, SNILS or KPP. Russian registries use
+    exactly that string to mean "identifier unknown": companies entered into
+    the bankruptcy register in Crimea in 2014 carry ``INN 0000000000`` and
+    ``OGRN 0000000000102``. Accepting them merges unrelated companies into one
+    phantom entity, which is how this was found.
+    """
+    digits = clean(value)
+    return bool(digits) and digits.isdigit() and len(set(digits)) == 1
+
+
 def validate_inn_ul(inn: str | int) -> bool:
     """Validate a 10-digit INN of a legal entity (юридическое лицо)."""
     inn = clean(inn)
-    if len(inn) != 10 or not inn.isdigit():
+    if len(inn) != 10 or not inn.isdigit() or is_placeholder(inn):
         return False
     return _control(inn, _INN_WEIGHTS_11[1:]) == int(inn[9])
 
@@ -62,7 +77,7 @@ def validate_inn_ul(inn: str | int) -> bool:
 def validate_inn_fl(inn: str | int) -> bool:
     """Validate a 12-digit INN of an individual or sole proprietor."""
     inn = clean(inn)
-    if len(inn) != 12 or not inn.isdigit():
+    if len(inn) != 12 or not inn.isdigit() or is_placeholder(inn):
         return False
     n11 = _control(inn[:10], _INN_WEIGHTS_11)
     n12 = _control(inn[:11], _INN_WEIGHTS_12)
@@ -85,7 +100,7 @@ def validate_ogrn(ogrn: str | int) -> bool:
     Control digit = ``(first 12 digits as int) mod 11``, then ``mod 10``.
     """
     ogrn = clean(ogrn)
-    if len(ogrn) != 13 or not ogrn.isdigit():
+    if len(ogrn) != 13 or not ogrn.isdigit() or is_placeholder(ogrn):
         return False
     control = int(ogrn[:12]) % 11 % 10
     return control == int(ogrn[12])
@@ -97,7 +112,7 @@ def validate_ogrnip(ogrnip: str | int) -> bool:
     Control digit = ``(first 14 digits as int) mod 13``, then ``mod 10``.
     """
     ogrnip = clean(ogrnip)
-    if len(ogrnip) != 15 or not ogrnip.isdigit():
+    if len(ogrnip) != 15 or not ogrnip.isdigit() or is_placeholder(ogrnip):
         return False
     control = int(ogrnip[:14]) % 13 % 10
     return control == int(ogrnip[14])
@@ -108,13 +123,16 @@ def validate_kpp(kpp: str | int) -> bool:
 
     KPP carries no checksum, so only the structural format is checked.
     """
-    return bool(_KPP_RE.match(clean(kpp)))
+    kpp = clean(kpp)
+    if is_placeholder(kpp):
+        return False
+    return bool(_KPP_RE.match(kpp))
 
 
 def validate_snils(snils: str | int) -> bool:
     """Validate an 11-digit SNILS, including its 2-digit control code."""
     snils = clean(snils)
-    if len(snils) != 11 or not snils.isdigit():
+    if len(snils) != 11 or not snils.isdigit() or is_placeholder(snils):
         return False
     body, control = snils[:9], int(snils[9:])
     total = sum(int(d) * (9 - i) for i, d in enumerate(body))

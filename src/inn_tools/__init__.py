@@ -14,6 +14,7 @@ from .region import REGIONS, region_code, region_name
 from .validators import (
     clean,
     validate,
+    is_placeholder,
     validate_inn,
     validate_inn_fl,
     validate_inn_ul,
@@ -23,12 +24,13 @@ from .validators import (
     validate_snils,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "__version__",
     "clean",
     "validate",
+    "is_placeholder",
     "validate_inn",
     "validate_inn_ul",
     "validate_inn_fl",
