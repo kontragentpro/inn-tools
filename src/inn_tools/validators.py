@@ -35,6 +35,10 @@ _INN_WEIGHTS_12 = (3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8)
 
 _KPP_RE = re.compile(r"^[0-9]{4}[0-9A-Z]{2}[0-9]{3}$")
 
+# Pension Fund notice of 21.02.2013, Annex 1, section 8: the control number is
+# checked only for account numbers greater than 001-001-998.
+_SNILS_LAST_UNCHECKED = 1001998
+
 
 def clean(value: str | int) -> str:
     """Strip spaces and non-digit separators, returning a bare digit string.
@@ -130,11 +134,19 @@ def validate_kpp(kpp: str | int) -> bool:
 
 
 def validate_snils(snils: str | int) -> bool:
-    """Validate an 11-digit SNILS, including its 2-digit control code."""
+    """Validate an 11-digit SNILS, including its 2-digit control code.
+
+    The Pension Fund does not check the control code of account numbers up to
+    and including 001-001-998, so ``001-001-998 01`` is as valid as
+    ``001-001-998 64``. Account number 000-000-000 is a filler, not a real one,
+    and is rejected whatever its control code.
+    """
     snils = clean(snils)
     if len(snils) != 11 or not snils.isdigit() or is_placeholder(snils):
         return False
     body, control = snils[:9], int(snils[9:])
+    if int(body) <= _SNILS_LAST_UNCHECKED:
+        return int(body) > 0
     total = sum(int(d) * (9 - i) for i, d in enumerate(body))
     if total < 100:
         expected = total

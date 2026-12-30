@@ -77,6 +77,33 @@ def test_snils_invalid():
     assert not validate_snils("11223344596")
 
 
+# Сообщение ПФР от 21.02.2013, приложение 1, раздел 8: «Проверка контрольного
+# числа Страхового номера проводится только для номеров больше номера
+# 001-001-998». Ниже этой границы проверяется только формат.
+
+@pytest.mark.parametrize("snils", [
+    "001-001-998 64", "001-001-998 01", "001-001-998 02", "001-001-997 00", "000-000-001 99",
+])
+def test_snils_control_not_checked_up_to_001_001_998(snils):
+    assert validate_snils(snils)
+    assert validate(snils)
+
+
+def test_snils_control_checked_from_001_001_999():
+    assert validate_snils("001-001-999 65")
+    assert not validate_snils("001-001-999 64")
+
+
+def test_snils_low_number_still_needs_the_format():
+    assert not validate_snils("001-001-998")
+    assert not validate_snils("001-001-998 6")
+
+
+@pytest.mark.parametrize("control", ["00", "01", "64"])
+def test_snils_zero_account_is_a_filler(control):
+    assert not validate_snils("000-000-000 " + control)
+
+
 def test_dispatch_guess_by_length():
     assert validate("7707083893")            # INN UL
     assert validate("1027700132195")         # OGRN
