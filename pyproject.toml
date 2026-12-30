@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "inn-tools"
-version = "0.1.1"
+version = "0.1.2"
 description = "Validation and region lookup for Russian business IDs: ИНН, ОГРН, ОГРНИП, КПП, СНИЛС"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "KontragentPro", email = "info@kontragentpro.ru" }]
+authors = [{ name = "KontragentPro", email = "support@kontragentpro.ru" }]
 keywords = ["инн", "огрн", "огрнип", "снилс", "кпп", "inn", "ogrn", "validation", "russia", "egrul"]
 classifiers = [
     "Development Status :: 4 - Beta",

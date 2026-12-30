@@ -16,7 +16,7 @@ region_name("7707083893")     # "город Москва"
 ## Установка
 
 ```bash
-pip install inn-tools
+pip install git+https://github.com/kontragentpro/inn-tools.git
 ```
 
 ## Возможности
@@ -56,8 +56,13 @@ $ inn-tools 7707083893 1027700132195 112-233-445_95
   проверяются оба контрольных разряда).
 * **ОГРН** — первые 12 цифр mod 11, затем mod 10.
 * **ОГРНИП** — первые 14 цифр mod 13, затем mod 10.
-* **СНИЛС** — взвешенная сумма 9 цифр с обработкой случаев 100/101.
+* **СНИЛС** — взвешенная сумма 9 цифр с обработкой случаев 100/101. У номеров до
+  001-001-998 включительно контрольное число не проверяется, только формат: так
+  предписывает [Пенсионный фонд](https://www.consultant.ru/document/cons_doc_LAW_142584/1d9155a863a5949b14b95ecbb536aa84856a2a2e/).
 * **КПП** — контрольного разряда нет, проверяется только структура формата.
+* **Регион** — первые две цифры ИНН. Это коды налоговой службы, а не автомобильные:
+  91 — Крым, 92 — Севастополь, 97 — Москва, 98 — Санкт-Петербург. При переезде ИНН
+  не меняется, поэтому регион показывает, где номер присвоили.
 
 ## Зачем это
 
@@ -75,7 +80,8 @@ MIT — см. [LICENSE](LICENSE).
 
 Zero-dependency Python library to validate Russian business and personal
 identifiers (INN, OGRN, OGRNIP, KPP, SNILS) with official checksum algorithms,
-plus region lookup from an INN. `pip install inn-tools`. MIT licensed.
+plus region lookup from an INN. MIT licensed. Install:
+`pip install git+https://github.com/kontragentpro/inn-tools.git`.
 Maintained by [KontragentPro](https://kontragentpro.ru).
 
 
