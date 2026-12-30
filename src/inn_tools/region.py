@@ -1,9 +1,8 @@
 """Map an INN to the Russian federal subject (region) of its tax authority.
 
 The first two digits of an INN encode the region code of the tax body that
-issued it (ФНС region codes). This module exposes a lookup over the current
-list of federal subjects. Codes for abolished autonomous okrugs (80, 81, 84,
-85, 88) are intentionally omitted — they are no longer issued.
+issued it (ФНС region codes). These are not vehicle plate codes: Crimea is 91
+here, while 82 is the former Koryak okrug, now a part of Kamchatka Krai.
 """
 
 from __future__ import annotations
@@ -93,17 +92,25 @@ REGIONS: dict[int, str] = {
     77: "город Москва",
     78: "город Санкт-Петербург",
     79: "Еврейская автономная область",
-    82: "Республика Крым",
     83: "Ненецкий автономный округ",
     86: "Ханты-Мансийский автономный округ — Югра",
     87: "Чукотский автономный округ",
     89: "Ямало-Ненецкий автономный округ",
     90: "Запорожская область",
-    91: "город Севастополь",
-    92: "Донецкая Народная Республика",
-    93: "Луганская Народная Республика",
-    94: "Херсонская область",
+    91: "Республика Крым",
+    92: "город Севастополь",
+    93: "Донецкая Народная Республика",
+    94: "Луганская Народная Республика",
+    95: "Херсонская область",
     99: "город Байконур / межрайонные инспекции",
+}
+
+# Codes that share a subject with another code. 97 and 98 are the second codes
+# of Moscow and Saint Petersburg. The others belonged to autonomous okrugs that
+# have joined larger subjects: such INNs are no longer issued but remain in use
+# (8401005730 is Norilsk Nickel).
+_SAME_SUBJECT: dict[int, int] = {
+    80: 75, 81: 59, 82: 41, 84: 24, 85: 38, 88: 24, 97: 77, 98: 78,
 }
 
 
@@ -118,5 +125,7 @@ def region_code(inn: str | int) -> int | None:
 def region_name(inn: str | int) -> str | None:
     """Return the federal subject name for an INN, or ``None`` if unknown."""
     code = region_code(inn)
-    return REGIONS.get(code) if code is not None else None
+    if code is None:
+        return None
+    return REGIONS.get(_SAME_SUBJECT.get(code, code))
 
